@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Rút Que Brain</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rút Que Brain">
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect fill='%230b1220' width='64' height='64' rx='8'/><g transform='translate(8,8)'><path fill='%233aa0ff' d='M24 2c-5 0-9 4-9 9 0 2 0 4 1 6-3 1-5 4-5 8 0 5 4 9 9 9h8c5 0 9-4 9-9 0-4-2-7-5-8 1-2 1-4 1-6 0-5-4-9-9-9z'/></g></svg>' />
+
+<style>
+body { font-family: sans-serif; background:#0b1220; color:#fff; text-align:center; margin:0; }
+h1 { font-size:28px; margin:16px 0; }
+.pile { font-size:38px; padding:12px; border:2px solid #3aa0ff; border-radius:8px; margin:10px; display:inline-block; width:60px; }
+button { font-size:22px; padding:10px 20px; margin:12px; background:#3aa0ff; border:none; border-radius:6px; color:white; }
+#info { font-size:22px; margin-top:10px; }
+</style>
+</head>
+
+<body>
+<h1>Rút Que Brain</h1>
+<div id="piles"></div>
+<div id="info"></div>
+
+<script>
+let piles = [7,5,3];
+let turn = 0;
+function render(){
+    let html = "";
+    piles.forEach((p,i)=>html += `<div class="pile" onclick="take(${i})">${p}</div>`);
+    document.querySelector("#piles").innerHTML = html;
+    document.querySelector("#info").innerText = turn==0?"Bạn rút":"AI rút";
+}
+function xorSum(){ return piles.reduce((a,b)=>a^b,0); }
+
+function ai(){
+    let x = xorSum();
+    if(x === 0){
+        for(let i=0;i<piles.length;i++){
+            if(piles[i] > 1){
+                piles[i]--;
+                alert(`AI rút 1 ở hàng ${i+1}`);
+                break;
+            }
+        }
+    } else {
+        for(let i=0;i<piles.length;i++){
+            let target = piles[i] ^ x;
+            if(target < piles[i]){
+                let take = piles[i] - target;
+                if(take < piles[i] || piles[i]==1){
+                    piles[i] -= take;
+                    alert(`AI rút ${take} ở hàng ${i+1}`);
+                    break;
+                }
+            }
+        }
+    }
+    check();
+}
+
+function take(i){
+    if(turn!=0) return;
+    if(piles[i] <= 1){
+        alert("Không được rút hàng chỉ còn 1 (trừ khi hết nước)");
+        return;
+    }
+    piles[i]--;
+    check();
+}
+function check(){
+    if(piles.every(p=>p===1)){
+        alert(turn==0?"Bạn thua":"Bạn thắng!");
+        location.reload();
+        return;
+    }
+    turn = 1-turn;
+    render();
+    if(turn==1) setTimeout(ai,600);
+}
+render();
+</script>
+</body>
+</html>
